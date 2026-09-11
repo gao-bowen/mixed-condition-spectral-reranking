@@ -1,0 +1,10 @@
+name: synthetic
+train_samples: 48
+validation_samples: 16
+test_samples: 16
+spectrum_bins: 64
+peak_count: 12
+msms_max_mz: 600.0
+candidate_count: 16
+latent_size: 16
+seed: 20260609

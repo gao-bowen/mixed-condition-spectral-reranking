@@ -1,0 +1,20 @@
+defaults:
+  - protocol: thirty_views
+  - fusion: concat
+  - strategy: mixed
+  - data: synthetic
+  - experiment: concat_mixed
+  - _self_
+
+run:
+  task: train
+  device: cpu
+  seed: 20260609
+  cpu_threads: 1
+  epochs: ${protocol.training.epochs}
+  warmup_epochs: ${protocol.training.warmup_epochs}
+  steps_per_epoch: 4
+  global_batch_size: ${protocol.training.global_batch_size}
+  evaluation_batch_size: 16
+  output_dir: outputs/${fusion.name}_${strategy.name}
+  checkpoint: null

@@ -1,0 +1,191 @@
+slot_names:
+- ir
+- h_nmr
+- c_nmr
+- msms_pos
+- msms_neg
+fixed_masks:
+  clean:
+  - 1
+  - 1
+  - 1
+  - 1
+  - 1
+  ir_only:
+  - 1
+  - 0
+  - 0
+  - 0
+  - 0
+  h_nmr_only:
+  - 0
+  - 1
+  - 0
+  - 0
+  - 0
+  c_nmr_only:
+  - 0
+  - 0
+  - 1
+  - 0
+  - 0
+  msms_only:
+  - 0
+  - 0
+  - 0
+  - 1
+  - 1
+  leave_ir_out:
+  - 0
+  - 1
+  - 1
+  - 1
+  - 1
+  leave_h_nmr_out:
+  - 1
+  - 0
+  - 1
+  - 1
+  - 1
+  leave_c_nmr_out:
+  - 1
+  - 1
+  - 0
+  - 1
+  - 1
+  leave_msms_out:
+  - 1
+  - 1
+  - 1
+  - 0
+  - 0
+dropout_probability: 0.25
+seed: 20260609
+nmr_spectrum_bins: 10000
+ppm_spans:
+  h_nmr: 12.0
+  c_nmr: 240.0
+noise_levels:
+  low:
+    ir:
+      gaussian_std: 0.01
+      baseline_amplitude: 0.02
+      intensity_scale_low: 0.95
+      intensity_scale_high: 1.05
+      dropout_probability: 0.02
+    nmr:
+      ppm_shift_std: 0.01
+      peak_dropout_probability: 0.05
+      intensity_scale_low: 0.95
+      intensity_scale_high: 1.05
+      gaussian_broadening_sigma_bins: 1.0
+    msms:
+      mz_jitter_ppm_std: 5.0
+      peak_dropout_probability: 0.05
+      intensity_lognormal_sigma: 0.05
+      low_intensity_removal_threshold: 0.01
+  medium:
+    ir:
+      gaussian_std: 0.03
+      baseline_amplitude: 0.05
+      intensity_scale_low: 0.9
+      intensity_scale_high: 1.1
+      dropout_probability: 0.05
+    nmr:
+      ppm_shift_std: 0.03
+      peak_dropout_probability: 0.1
+      intensity_scale_low: 0.9
+      intensity_scale_high: 1.1
+      gaussian_broadening_sigma_bins: 2.0
+    msms:
+      mz_jitter_ppm_std: 10.0
+      peak_dropout_probability: 0.1
+      intensity_lognormal_sigma: 0.1
+      low_intensity_removal_threshold: 0.03
+  high:
+    ir:
+      gaussian_std: 0.06
+      baseline_amplitude: 0.1
+      intensity_scale_low: 0.8
+      intensity_scale_high: 1.2
+      dropout_probability: 0.1
+    nmr:
+      ppm_shift_std: 0.06
+      peak_dropout_probability: 0.2
+      intensity_scale_low: 0.8
+      intensity_scale_high: 1.2
+      gaussian_broadening_sigma_bins: 4.0
+    msms:
+      mz_jitter_ppm_std: 20.0
+      peak_dropout_probability: 0.2
+      intensity_lognormal_sigma: 0.2
+      low_intensity_removal_threshold: 0.05
+conflict:
+  top_k: 8
+  source_weights:
+    same_formula: 0.3
+    same_scaffold: 0.25
+    high_tanimoto: 0.25
+    similar_functional_groups: 0.15
+    random: 0.05
+  source_order:
+  - same_formula
+  - same_scaffold
+  - high_tanimoto
+  - similar_functional_groups
+  - random
+sampling:
+  warmup:
+    clean: 9
+    missing: 19
+    random_dropout: 2
+    noisy_low: 0
+    noisy_medium: 0
+    noisy_high: 0
+    conflict: 0
+  mixed:
+    clean: 12
+    missing: 39
+    random_dropout: 9
+    noisy_low: 8
+    noisy_medium: 7
+    noisy_high: 5
+    conflict: 20
+model:
+  hidden_size: 256
+  dropout_probability: 0.1
+  output_norm_epsilon: 1.0e-05
+  score_temperature: 16.0
+  fingerprint_size: 2048
+  functional_group_size: 19
+loss_weights:
+  reranking: 1.0
+  fingerprint: 0.2
+  functional_group: 0.2
+  sample_conflict: 0.2
+  slot_conflict: 0.2
+  reliability: 0.2
+  moe_load_balance: 0.01
+optimizer:
+  learning_rate: 0.0001
+  weight_decay: 0.01
+  betas:
+  - 0.9
+  - 0.999
+  epsilon: 1.0e-08
+  gradient_clip_norm: 1.0
+  warmup_epochs: 1
+  minimum_learning_rate: 1.0e-06
+training:
+  epochs: 19
+  warmup_epochs: 6
+  global_batch_size: 32
+  steps_per_epoch: 19857
+evaluation:
+  recall_cutoffs:
+  - 1
+  - 5
+  - 10
+  calibration_bins: 15
+  bootstrap_resamples: 1000
+  bootstrap_seed: 20260609
