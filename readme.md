@@ -1,6 +1,6 @@
 # Thirty-view mixed-condition training for spectral candidate reranking
 
-Method code accompanying **Multimodal Deep Learning from Spectra for Small-Molecule Structure Identification: Enhancing Robustness with Mixed-Condition Training**.
+Method code accompanying **Robust small-molecule identification from incomplete, degraded, and inconsistent spectra: multimodal mixed-condition training using simulated spectra**.
 
 The package provides spectral transformations, staged view sampling, concatenation (Concat) and mixture-of-experts (MoE) fusion, candidate scoring, auxiliary losses, and ranking metrics. Four experiment configurations combine Concat/MoE with clean/mixed training. An executable example uses synthetic spectra and lightweight trainable encoders. The `results/` directory contains the study's benchmark summaries.
 
@@ -80,7 +80,7 @@ The channel order is **IR, ¹H NMR, ¹³C NMR, MS/MS positive, MS/MS negative**.
 
 `src/spectral_robustness/configs/protocol/thirty_views.yaml` is the authoritative source for masks, perturbation parameters, sampling weights, and method settings. View names are generated from that configuration.
 
-**Perturbations operate on initially normalized spectra, before encoding.** IR uses intensity scaling, a linear baseline, Gaussian noise, and point dropout. NMR uses a common chemical shift for the dense spectrum and numeric peak coordinates, Gaussian broadening, scaling, and signal/annotation dropout; retained categories remain aligned with retained peaks. MS/MS uses independent per-peak mass jitter and log-normal scaling, peak dropout, intensity filtering, and stable mass sorting. If all MS/MS peaks are filtered, the strongest transformed peak is retained. Full severity values follow Supporting Information Table S3 and are stored in the YAML.
+**Perturbations operate on initially normalized spectra, before encoding.** IR uses intensity scaling, a linear baseline, Gaussian noise, and point dropout. NMR uses a common chemical shift for the dense spectrum and numeric peak coordinates, Gaussian broadening, scaling, and signal/annotation dropout; retained categories remain aligned with retained peaks. MS/MS uses independent per-peak mass jitter and log-normal scaling, peak dropout, intensity filtering, and stable mass sorting. If all MS/MS peaks are filtered, the strongest transformed peak is retained. Full severity values follow Supporting Information Table S4 and are stored in the YAML.
 
 Conflict source types have probabilities 0.30 for shared formula, 0.25 for shared scaffold, 0.25 for high fingerprint Tanimoto similarity, 0.15 for similar functional groups, and 0.05 for random selection. Selection is uniform within up to eight candidates of the chosen type. If that type is unavailable, the first available type in this order is used. Donors must be different molecules in the same split; the other four channels retain the query's spectra.
 
@@ -127,7 +127,7 @@ The protocol records the study budget of 32 samples per global batch and 19,857 
 
 Training combines candidate cross-entropy with fingerprint, functional-group, sample-conflict, channel-conflict, and reliability losses, each weighted by 0.2. MoE adds load balancing weighted by 0.01. Channel losses include only available channels. `compute_losses` returns component losses and their weighted `total`.
 
-The synthetic data generator produces artificial spectra, molecular-group identifiers, candidate vectors, and supervision. Its example encoders combine dense or binned spectra with four peak statistics and train linear projections. NMR spectra use 10,000 bins throughout generation, perturbation, and encoding, spanning 12 ppm for ¹H and 240 ppm for ¹³C. The Table S3 broadening widths of 1, 2, and 4 bins correspond to 0.0012, 0.0024, and 0.0048 ppm for ¹H, and 0.024, 0.048, and 0.096 ppm for ¹³C. IR and binned MS/MS features use 64 bins in the example.
+The synthetic data generator produces artificial spectra, molecular-group identifiers, candidate vectors, and supervision. Its example encoders combine dense or binned spectra with four peak statistics and train linear projections. NMR spectra use 10,000 bins throughout generation, perturbation, and encoding, spanning 12 ppm for ¹H and 240 ppm for ¹³C. The Table S4 broadening widths of 1, 2, and 4 bins correspond to 0.0012, 0.0024, and 0.0048 ppm for ¹H, and 0.024, 0.048, and 0.096 ppm for ¹³C. IR and binned MS/MS features use 64 bins in the example.
 
 Example batches store `spectral_features` as a channel-name dict: each NMR tensor has shape `[B, 10004]`, and the other channel tensors have shape `[B, 68]`. Every channel is projected to the shared embedding dimension. To use other encoders, supply their channel and candidate embeddings through the interface above. The study uses ChemBERTa and DreaMS with the final two Transformer layers trainable, and local IR/NMR encoders trained from initialization.
 
